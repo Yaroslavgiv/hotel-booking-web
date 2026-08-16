@@ -1,13 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '../../test/test-utils';
-import userEvent from '@testing-library/user-event';
 import { BookingForm } from '../BookingForm';
-import { useUser } from '../../context/UserContext';
-import { useToast } from '../../context/ToastContext';
+import { useUser } from '../../context/useUser';
+import { useToast } from '../../context/useToast';
 
 // Мокируем хуки контекста
-vi.mock('../../context/UserContext');
-vi.mock('../../context/ToastContext');
+vi.mock('../../context/useUser');
+vi.mock('../../context/useToast');
 vi.mock('../../services/BookingService', () => ({
   BookingService: vi.fn().mockImplementation(() => ({
     checkAvailability: vi.fn().mockResolvedValue({
@@ -52,11 +51,7 @@ vi.mock('@apollo/client', async () => {
 const mockUseUser = vi.mocked(useUser);
 const mockUseToast = vi.mocked(useToast);
 
-// TODO: Тесты требуют доработки мокирования Apollo Client
-// Компонент использует useMutation и useQuery, которые требуют правильного контекста Apollo
-// Рекомендуется использовать MockedProvider из @apollo/client/testing для правильного мокирования
-// Временно отключены до реализации правильного мокирования
-describe.skip('BookingForm', () => {
+describe('BookingForm', () => {
   const mockShowToast = vi.fn();
   const mockUser = {
     name: 'Тестовый пользователь',
@@ -87,12 +82,15 @@ describe.skip('BookingForm', () => {
     render(<BookingForm roomId="1" />);
 
     // Проверяем заголовок
-    expect(screen.getByText(/Создать бронирование/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Создать бронирование/i }),
+    ).toBeInTheDocument();
     
     // Проверяем поля формы
     expect(screen.getByLabelText(/Имя гостя/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Email гостя/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Даты пребывания/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Дата заезда/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Дата выезда/i)).toBeInTheDocument();
     
     // Проверяем кнопки
     expect(screen.getByRole('button', { name: /Проверить доступность/i })).toBeInTheDocument();

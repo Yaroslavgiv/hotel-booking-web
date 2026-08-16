@@ -3,9 +3,12 @@ import { useMutation } from '@apollo/client';
 import { CREATE_BOOKING } from '../graphql/mutations';
 import { GET_ROOMS } from '../graphql/queries';
 import { BookingService } from '../services/BookingService';
-import { useUser } from '../context/UserContext';
-import { useToast } from '../context/ToastContext';
+import { useUser } from '../context/useUser';
+import { useToast } from '../context/useToast';
+import { getErrorMessage } from '../utils/errors';
 import './BookingForm.css';
+
+const bookingService = new BookingService();
 
 interface BookingFormProps {
   roomId: string;
@@ -33,8 +36,6 @@ export const BookingForm = ({ roomId, onSuccess, onBookingCreated }: BookingForm
 
   const [createBooking, { loading }] = useMutation(CREATE_BOOKING);
 
-  const bookingService = new BookingService();
-
   const handleCheckAvailability = async () => {
     if (!checkIn || !checkOut) {
       setError('Заполните даты заезда и выезда');
@@ -54,8 +55,8 @@ export const BookingForm = ({ roomId, onSuccess, onBookingCreated }: BookingForm
         setError(null);
         showToast('Номер доступен на указанные даты!', 'success');
       }
-    } catch (err: any) {
-      setError(err.message || 'Ошибка при проверке доступности');
+    } catch (error: unknown) {
+      setError(getErrorMessage(error, 'Ошибка при проверке доступности'));
     } finally {
       setCheckingAvailability(false);
     }
@@ -92,8 +93,8 @@ export const BookingForm = ({ roomId, onSuccess, onBookingCreated }: BookingForm
       setCheckOut('');
       if (onBookingCreated) onBookingCreated(email);
       if (onSuccess) onSuccess();
-    } catch (err: any) {
-      setError(err.message || 'Ошибка при создании бронирования');
+    } catch (error: unknown) {
+      setError(getErrorMessage(error, 'Ошибка при создании бронирования'));
     }
   };
 
@@ -102,8 +103,9 @@ export const BookingForm = ({ roomId, onSuccess, onBookingCreated }: BookingForm
       <h2>Создать бронирование</h2>
       <form onSubmit={handleSubmit}>
         <div className="form-group">
-          <label>Имя гостя:</label>
+          <label htmlFor="guest-name">Имя гостя:</label>
           <input
+            id="guest-name"
             type="text"
             value={guestName}
             onChange={(e) => setGuestName(e.target.value)}
@@ -111,18 +113,21 @@ export const BookingForm = ({ roomId, onSuccess, onBookingCreated }: BookingForm
           />
         </div>
         <div className="form-group">
-          <label>Email гостя:</label>
+          <label htmlFor="guest-email">Email гостя:</label>
           <input
+            id="guest-email"
             type="email"
             value={guestEmail}
             onChange={(e) => setGuestEmail(e.target.value)}
             required
           />
         </div>
-        <div className="form-group">
-          <label>Даты пребывания:</label>
+        <fieldset className="form-group">
+          <legend>Даты пребывания:</legend>
           <div className="date-range-inputs">
+            <label htmlFor="check-in">Дата заезда</label>
             <input
+              id="check-in"
               type="date"
               value={checkIn}
               onChange={(e) => setCheckIn(e.target.value)}
@@ -131,7 +136,9 @@ export const BookingForm = ({ roomId, onSuccess, onBookingCreated }: BookingForm
               placeholder="Дата заезда"
             />
             <span className="date-separator">—</span>
+            <label htmlFor="check-out">Дата выезда</label>
             <input
+              id="check-out"
               type="date"
               value={checkOut}
               onChange={(e) => setCheckOut(e.target.value)}
@@ -140,7 +147,7 @@ export const BookingForm = ({ roomId, onSuccess, onBookingCreated }: BookingForm
               placeholder="Дата выезда"
             />
           </div>
-        </div>
+        </fieldset>
         <div className="form-actions">
           <button
             type="button"

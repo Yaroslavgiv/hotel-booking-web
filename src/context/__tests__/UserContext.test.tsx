@@ -2,7 +2,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '../../test/test-utils';
 import userEvent from '@testing-library/user-event';
 import { act } from '@testing-library/react';
-import { UserProvider, useUser } from '../UserContext';
+import { UserProvider } from '../UserContext';
+import { useUser } from '../useUser';
 
 // Компонент для тестирования контекста
 const TestComponent = () => {

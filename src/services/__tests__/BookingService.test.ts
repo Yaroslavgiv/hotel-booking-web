@@ -30,7 +30,7 @@ describe('BookingService', () => {
 
       vi.mocked(apolloClient.query).mockResolvedValue({
         data: mockData,
-      } as any);
+      } as Awaited<ReturnType<typeof apolloClient.query>>);
 
       const result = await bookingService.checkAvailability('1', '2024-12-01', '2024-12-05');
 
@@ -67,7 +67,7 @@ describe('BookingService', () => {
 
       vi.mocked(apolloClient.query).mockResolvedValue({
         data: mockData,
-      } as any);
+      } as Awaited<ReturnType<typeof apolloClient.query>>);
 
       const result = await bookingService.checkAvailability('1', '2024-12-01', '2024-12-05');
 
@@ -95,7 +95,7 @@ describe('BookingService', () => {
 
       vi.mocked(apolloClient.mutate).mockResolvedValue({
         data: { createBooking: mockBooking },
-      } as any);
+      } as Awaited<ReturnType<typeof apolloClient.mutate>>);
 
       const result = await bookingService.createBooking(input);
 
@@ -119,7 +119,7 @@ describe('BookingService', () => {
 
       vi.mocked(apolloClient.mutate).mockResolvedValue({
         data: { cancelBooking: mockCanceledBooking },
-      } as any);
+      } as Awaited<ReturnType<typeof apolloClient.mutate>>);
 
       const result = await bookingService.cancelBooking(bookingId);
 

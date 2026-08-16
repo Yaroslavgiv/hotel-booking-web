@@ -3,9 +3,12 @@ import { useMutation } from '@apollo/client';
 import { CANCEL_BOOKING } from '../graphql/mutations';
 import { GET_ROOMS } from '../graphql/queries';
 import { BookingService } from '../services/BookingService';
-import { useToast } from '../context/ToastContext';
+import { useToast } from '../context/useToast';
 import type { Booking } from '../types';
+import { getErrorMessage } from '../utils/errors';
 import './UserBookings.css';
+
+const bookingService = new BookingService();
 
 interface UserBookingsProps {
   roomId: string;
@@ -30,7 +33,6 @@ export const UserBookings = ({ roomId, userEmail, onRefresh }: UserBookingsProps
   const loadUserBookings = async () => {
     setLoading(true);
     try {
-      const bookingService = new BookingService();
       // Используем прямой запрос для получения всех активных бронирований номера
       const allBookings = await bookingService.getBookingsByRoom(roomId);
       
@@ -63,8 +65,11 @@ export const UserBookings = ({ roomId, userEmail, onRefresh }: UserBookingsProps
       showToast('Бронирование успешно отменено', 'success');
       loadUserBookings();
       if (onRefresh) onRefresh();
-    } catch (err: any) {
-      showToast('Ошибка при отмене бронирования: ' + err.message, 'error');
+    } catch (error: unknown) {
+      showToast(
+        getErrorMessage(error, 'Ошибка при отмене бронирования'),
+        'error',
+      );
     }
   };
 

@@ -1,12 +1,22 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useMutation } from '@apollo/client';
 import { CANCEL_BOOKING } from '../graphql/mutations';
 import { GET_ROOMS } from '../graphql/queries';
 import { BookingService } from '../services/BookingService';
-import { useToast } from '../context/ToastContext';
-import { useUser } from '../context/UserContext';
+import { useToast } from '../context/useToast';
+import { useUser } from '../context/useUser';
 import type { Booking, Room } from '../types';
+import { getErrorMessage } from '../utils/errors';
 import './BookingList.css';
+
+const bookingService = new BookingService();
+
+const formatDateInput = (date: Date): string => date.toISOString().split('T')[0];
+
+const getDefaultCheckIn = (): string => formatDateInput(new Date());
+
+const getDefaultCheckOut = (): string =>
+  formatDateInput(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
 
 interface BookingListProps {
   roomId: string;
@@ -16,14 +26,12 @@ interface BookingListProps {
 export const BookingList = ({ roomId, room }: BookingListProps) => {
   const { showToast } = useToast();
   const { user } = useUser();
-  const [checkIn, setCheckIn] = useState('');
-  const [checkOut, setCheckOut] = useState('');
+  const [checkIn, setCheckIn] = useState(getDefaultCheckIn);
+  const [checkOut, setCheckOut] = useState(getDefaultCheckOut);
   const [conflictingBookings, setConflictingBookings] = useState<Booking[]>([]);
   const [isChecking, setIsChecking] = useState(false);
 
   const [cancelBookingMutation] = useMutation(CANCEL_BOOKING);
-  const bookingService = new BookingService();
-
   // Проверяем, принадлежит ли бронирование текущему пользователю
   const isUserBooking = (booking: Booking) => {
     return user && booking.guestEmail.toLowerCase() === user.email.toLowerCase();
@@ -42,8 +50,11 @@ export const BookingList = ({ roomId, room }: BookingListProps) => {
       if (result.available) {
         showToast('Номер доступен на указанные даты!', 'success');
       }
-    } catch (err: any) {
-      showToast('Ошибка при проверке доступности: ' + err.message, 'error');
+    } catch (error: unknown) {
+      showToast(
+        getErrorMessage(error, 'Ошибка при проверке доступности'),
+        'error',
+      );
     } finally {
       setIsChecking(false);
     }
@@ -64,14 +75,16 @@ export const BookingList = ({ roomId, room }: BookingListProps) => {
       if (checkIn && checkOut) {
         handleCheckAvailability();
       }
-    } catch (err: any) {
-      showToast('Ошибка при отмене бронирования: ' + err.message, 'error');
+    } catch (error: unknown) {
+      showToast(
+        getErrorMessage(error, 'Ошибка при отмене бронирования'),
+        'error',
+      );
     }
   };
 
   // Устанавливаем даты по умолчанию (сегодня и через месяц)
-  const today = new Date().toISOString().split('T')[0];
-  const nextMonth = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  const today = getDefaultCheckIn();
 
   return (
     <div className="booking-list">
@@ -94,7 +107,7 @@ export const BookingList = ({ roomId, room }: BookingListProps) => {
             <label>Дата заезда:</label>
             <input
               type="date"
-              value={checkIn || today}
+              value={checkIn}
               onChange={(e) => setCheckIn(e.target.value)}
               min={today}
             />
@@ -103,7 +116,7 @@ export const BookingList = ({ roomId, room }: BookingListProps) => {
             <label>Дата выезда:</label>
             <input
               type="date"
-              value={checkOut || nextMonth}
+              value={checkOut}
               onChange={(e) => setCheckOut(e.target.value)}
               min={checkIn || today}
             />

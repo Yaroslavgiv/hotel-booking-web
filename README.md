@@ -1,6 +1,24 @@
-# Система бронирования отелей
+# Hotel Booking Web
 
-Веб-приложение для бронирования отелей на React, TypeScript и Apollo Client. Подключается к GraphQL API и позволяет просматривать отели, номера и управлять бронированиями.
+[![CI](https://github.com/Yaroslavgiv/hotel-booking-web/actions/workflows/ci.yml/badge.svg)](https://github.com/Yaroslavgiv/hotel-booking-web/actions/workflows/ci.yml)
+
+Production-style React client for a full-stack hotel booking platform. The application demonstrates strict TypeScript, Apollo GraphQL, service boundaries, route-level code splitting, contextual UI state, and automated quality gates.
+
+## Full-stack platform
+
+- [Flutter application](https://github.com/Yaroslavgiv/hotel-booking-app)
+- [GraphQL backend](https://github.com/Yaroslavgiv/hotel-booking-back)
+- [React web client](https://github.com/Yaroslavgiv/hotel-booking-web)
+
+## Product capabilities
+
+- hotel and room discovery;
+- search, filtering, and price sorting;
+- availability checks for selected dates;
+- booking creation and cancellation;
+- user profile persistence;
+- responsive route-level experiences;
+- user-facing error and toast feedback.
 
 ## Технологии
 
@@ -37,8 +55,10 @@ src/
 │   └── UserProfileModal.tsx   # Модальное окно редактирования профиля
 ├── context/            # Глобальное состояние (Context API)
 │   ├── __tests__/     # Тесты контекстов
-│   ├── ToastContext.tsx        # Управление toast-уведомлениями
-│   └── UserContext.tsx        # Управление данными пользователя (localStorage)
+│   ├── ToastContext.tsx        # Toast provider
+│   ├── UserContext.tsx         # User provider and localStorage persistence
+│   ├── useToast.ts             # Typed toast hook
+│   └── useUser.ts              # Typed user hook
 ├── graphql/            # GraphQL запросы и мутации
 │   ├── queries.ts      # GET_HOTELS, GET_HOTEL, GET_ROOMS, GET_ROOMS_BY_HOTEL, CHECK_AVAILABILITY
 │   └── mutations.ts    # CREATE_BOOKING, CANCEL_BOOKING
@@ -59,6 +79,7 @@ src/
 ├── types/              # TypeScript интерфейсы
 │   └── index.ts       # Hotel, Room, Booking, AvailabilityResult, CreateBookingInput
 ├── utils/              # Утилиты
+│   ├── errors.ts      # Safe unknown-error mapping
 │   └── images.ts      # Функции для получения изображений отелей/номеров
 ├── App.tsx             # Корневой компонент с провайдерами и роутингом
 ├── main.tsx            # Точка входа
@@ -71,7 +92,7 @@ src/
 ### Установка зависимостей
 
 ```bash
-npm install
+npm ci
 ```
 
 ### Режим разработки
@@ -92,7 +113,7 @@ npm run preview
 ### Проверка кода
 
 ```bash
-npm run lint
+npm run ci
 ```
 
 ### Тестирование
@@ -553,6 +574,5 @@ GitHub Actions автоматически кэширует `node_modules` для
 - **Node.js** 16+ (рекомендуется 18+)
 - **Современные браузеры** (Chrome, Firefox, Safari, Edge последних версий)
 - **TypeScript** 5.2+
-
 
 

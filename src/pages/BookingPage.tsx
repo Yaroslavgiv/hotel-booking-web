@@ -6,9 +6,14 @@ import { BookingForm } from '../components/BookingForm';
 import { UnavailableDates } from '../components/UnavailableDates';
 import { UserBookings } from '../components/UserBookings';
 import { UserProfileModal } from '../components/UserProfileModal';
-import { useUser } from '../context/UserContext';
+import { useUser } from '../context/useUser';
 import { getRoomImage } from '../utils/images';
+import type { Room } from '../types';
 import './BookingPage.css';
+
+interface GetRoomsData {
+  rooms: Room[];
+}
 
 export const BookingPage = () => {
   const { roomId } = useParams<{ roomId: string }>();
@@ -17,7 +22,7 @@ export const BookingPage = () => {
   const [userEmail, setUserEmail] = useState<string>('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-  const { loading, error, data, refetch } = useQuery(GET_ROOMS);
+  const { loading, error, data, refetch } = useQuery<GetRoomsData>(GET_ROOMS);
 
   useEffect(() => {
     // Открываем модальное окно при первом входе, если пользователь не авторизован
@@ -36,7 +41,7 @@ export const BookingPage = () => {
   if (loading) return <div className="loading">Загрузка...</div>;
   if (error) return <div className="error">Ошибка: {error.message}</div>;
 
-  const room = data?.rooms?.find((r: any) => r.id === roomId);
+  const room = data?.rooms.find((candidate) => candidate.id === roomId);
 
   if (!room) return <div>Номер не найден</div>;
 

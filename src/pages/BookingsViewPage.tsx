@@ -3,18 +3,23 @@ import { useQuery } from '@apollo/client';
 import { GET_ROOMS } from '../graphql/queries';
 import { BookingList } from '../components/BookingList';
 import { getRoomImage } from '../utils/images';
+import type { Room } from '../types';
 import './BookingsViewPage.css';
 import './BookingPage.css';
+
+interface GetRoomsData {
+  rooms: Room[];
+}
 
 export const BookingsViewPage = () => {
   const { roomId } = useParams<{ roomId: string }>();
   const navigate = useNavigate();
-  const { loading, error, data } = useQuery(GET_ROOMS);
+  const { loading, error, data } = useQuery<GetRoomsData>(GET_ROOMS);
 
   if (loading) return <div className="loading">Загрузка...</div>;
   if (error) return <div className="error">Ошибка: {error.message}</div>;
 
-  const room = data?.rooms?.find((r: any) => r.id === roomId);
+  const room = data?.rooms.find((candidate) => candidate.id === roomId);
 
   const imageUrl = room ? getRoomImage(room.id) : '';
 
