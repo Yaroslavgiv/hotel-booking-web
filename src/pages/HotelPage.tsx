@@ -6,7 +6,7 @@ import { RoomList } from '../components/RoomList';
 import { Link } from 'react-router-dom';
 import { UserProfileCard } from '../components/UserProfileCard';
 import { UserProfileModal } from '../components/UserProfileModal';
-import { useUser } from '../context/UserContext';
+import { useUser } from '../context/useUser';
 import { getHotelImage } from '../utils/images';
 import './HotelPage.css';
 

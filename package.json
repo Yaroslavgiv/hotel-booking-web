@@ -1,7 +1,7 @@
 {
   "name": "hotel-booking-web",
   "version": "1.0.0",
-  "description": "Hotel booking web application with React, TypeScript and Apollo Client",
+  "description": "React and TypeScript web client for a full-stack hotel booking platform powered by Apollo GraphQL.",
   "private": true,
   "scripts": {
     "dev": "vite",
@@ -10,9 +10,10 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "type-check": "tsc --noEmit",
     "test": "vitest",
+    "test:ci": "vitest run",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
-    "ci": "npm run lint && npm run type-check && npm test -- --run && npm run build"
+    "ci": "npm run lint && npm run type-check && npm run test:ci && npm run build"
   },
   "dependencies": {
     "@apollo/client": "^3.8.10",
